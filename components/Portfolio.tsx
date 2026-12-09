@@ -228,7 +228,9 @@ const projects = [
 ] as const;
 
 export default function Portfolio() {
-  const [language, setLanguage] = useState<Language>("en");
+  // Langue par défaut : français.
+  const [language, setLanguage] = useState<Language>("fr");
+
   const [theme, setTheme] = useState<Theme>("dark");
   const [roleIndex, setRoleIndex] = useState(0);
   const [sending, setSending] = useState(false);
@@ -239,7 +241,9 @@ export default function Portfolio() {
 
   const t = translations[language];
 
-  const visibleProjects = showAllProjects ? projects : projects.slice(0, 3);
+  const visibleProjects = showAllProjects
+    ? projects
+    : projects.slice(0, 3);
 
   const whatsappLink = `https://wa.me/${CONTACT_INFO.whatsapp.replace(/\D/g, "")}`;
 
@@ -251,7 +255,7 @@ export default function Portfolio() {
         setTheme(savedTheme);
       }
     } catch {
-      // Sit la ap kontinye fonksyone menm si localStorage pa disponib.
+      // Le site continue de fonctionner même si localStorage est indisponible.
     }
   }, []);
 
@@ -261,7 +265,7 @@ export default function Portfolio() {
     try {
       window.localStorage.setItem("carlosdev-theme", theme);
     } catch {
-      // Tèm nan ap toujou fonksyone pandan sesyon an.
+      // Le thème fonctionne toujours pendant la session.
     }
   }, [theme]);
 
@@ -313,19 +317,25 @@ export default function Portfolio() {
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth > 800) setMenuOpen(false);
+      if (window.innerWidth > 800) {
+        setMenuOpen(false);
+      }
     };
 
     window.addEventListener("resize", handleResize);
+
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
     };
 
     window.addEventListener("keydown", handleEscape);
+
     return () => window.removeEventListener("keydown", handleEscape);
   }, []);
 
@@ -343,7 +353,9 @@ export default function Portfolio() {
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           name: formData.get("name"),
           email: formData.get("email"),
@@ -370,8 +382,14 @@ export default function Portfolio() {
   }
 
   const socialLinks = [
-    { label: "GitHub", href: SOCIAL_LINKS.github },
-    { label: "LinkedIn", href: SOCIAL_LINKS.linkedin },
+    {
+      label: "GitHub",
+      href: SOCIAL_LINKS.github,
+    },
+    {
+      label: "LinkedIn",
+      href: SOCIAL_LINKS.linkedin,
+    },
   ].filter((item) => item.href.trim() !== "");
 
   function toggleLanguage() {
@@ -415,14 +433,17 @@ export default function Portfolio() {
               ))}
             </div>
 
-            {/* Kontwòl sa yo rete anndan meni an sou telefòn. */}
             <div className="header-controls">
               <button
                 className="language-button icon-button"
                 type="button"
                 onClick={toggleLanguage}
-                aria-label={language === "en" ? "Switch language to French" : "Passer la langue en anglais"}
-                title={language === "en" ? "Switch to French" : "Passer en anglais"}
+                aria-label={
+                  language === "en"
+                    ? "Passer la langue en français"
+                    : "Switch language to English"
+                }
+                title={language === "en" ? "Switch to French" : "Switch to English"}
               >
                 {language === "en" ? "FR" : "EN"}
               </button>
@@ -431,16 +452,32 @@ export default function Portfolio() {
                 className="theme-button icon-button"
                 type="button"
                 onClick={toggleTheme}
-                aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-                title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                aria-label={
+                  theme === "dark"
+                    ? "Passer en mode clair"
+                    : "Passer en mode sombre"
+                }
+                title={
+                  theme === "dark"
+                    ? "Passer en mode clair"
+                    : "Passer en mode sombre"
+                }
               >
                 {theme === "dark" ? (
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
                     <circle cx="12" cy="12" r="4" />
                     <path d="M12 2v2 M12 20v2 M4.93 4.93l1.42 1.42 M17.65 17.65l1.42 1.42 M2 12h2 M20 12h2 M4.93 19.07l1.42-1.42 M17.65 6.35l1.42-1.42" />
                   </svg>
                 ) : (
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
                     <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z" />
                   </svg>
                 )}
@@ -452,7 +489,11 @@ export default function Portfolio() {
             className="menu-toggle"
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={
+              menuOpen
+                ? "Fermer le menu de navigation"
+                : "Ouvrir le menu de navigation"
+            }
             aria-expanded={menuOpen}
             aria-controls="main-navigation"
           >
@@ -483,9 +524,17 @@ export default function Portfolio() {
             <p className="lead">{t.intro}</p>
 
             <div className="actions">
-              <a className="button primary" href="#projects">{t.work}</a>
-              <a className="button secondary" href="#contact">{t.contactMe}</a>
-              <a className="button secondary" href="/cv.pdf" download>{t.downloadCv} ↓</a>
+              <a className="button primary" href="#projects">
+                {t.work}
+              </a>
+
+              <a className="button secondary" href="#contact">
+                {t.contactMe}
+              </a>
+
+              <a className="button secondary" href="/cv.pdf" download>
+                {t.downloadCv} ↓
+              </a>
             </div>
 
             <div className="hero-tech">
@@ -496,7 +545,12 @@ export default function Portfolio() {
 
             <div className="social-links">
               {socialLinks.map((item) => (
-                <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer">
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {item.label} ↗
                 </a>
               ))}
@@ -505,16 +559,18 @@ export default function Portfolio() {
 
           <div className="portrait-wrap reveal">
             <div className="portrait-glow" />
+
             <div className="portrait-frame">
               <Image
                 src="/images/fleurant-carlos.jpg"
-                alt="Portrait of Fleurant Carlos"
+                alt="Portrait de Fleurant Carlos"
                 fill
                 priority
                 sizes="(max-width: 700px) 78vw, 390px"
                 className="portrait-image"
               />
             </div>
+
             <div className="portrait-caption">
               <span>CarlosDev.</span>
               <small>FULL-STACK DEVELOPER</small>
@@ -528,12 +584,14 @@ export default function Portfolio() {
             <h2>{t.aboutTitle}</h2>
             <p>{t.aboutText}</p>
           </div>
+
           <div className="two-cards">
             <article className="info-card">
               <span className="card-index">01 /</span>
               <h3>{t.approach}</h3>
               <p>{t.approachText}</p>
             </article>
+
             <article className="info-card">
               <span className="card-index">02 /</span>
               <h3>{t.looking}</h3>
@@ -548,18 +606,27 @@ export default function Portfolio() {
             <h2>{t.skillsTitle}</h2>
             <p>{t.skillsText}</p>
           </div>
+
           <div className="skill-panel">
             <h3>{t.web}</h3>
+
             <div className="skill-list">
               {webSkills.map((skill) => (
-                <span className="skill-chip" key={skill}>{skill}</span>
+                <span className="skill-chip" key={skill}>
+                  {skill}
+                </span>
               ))}
             </div>
+
             <div className="mobile-divider" />
+
             <h3>{t.mobile}</h3>
+
             <div className="skill-list">
               {mobileSkills.map((skill) => (
-                <span className="skill-chip mobile-chip" key={skill}>{skill}</span>
+                <span className="skill-chip mobile-chip" key={skill}>
+                  {skill}
+                </span>
               ))}
             </div>
           </div>
@@ -576,26 +643,48 @@ export default function Portfolio() {
             {visibleProjects.map((project, index) => (
               <article className="project-card" key={project.title}>
                 <div className={`project-preview preview-${(index % 3) + 1}`}>
-                  <span>{index === 0 ? "CARLOSDEV" : `PROJECT 0${index + 1}`}</span>
+                  <span>
+                    {index === 0 ? "CARLOSDEV" : `PROJECT 0${index + 1}`}
+                  </span>
                   <strong>&lt;/&gt;</strong>
                 </div>
+
                 <div className="project-content">
                   <div className="project-top">
                     <span>0{index + 1}</span>
                     <span className="project-arrow">↗</span>
                   </div>
+
                   <h3>{project.title}</h3>
                   <p>{t[project.description]}</p>
+
                   <div className="project-tags">
-                    {project.tags.map((tag) => <small key={tag}>{tag}</small>)}
+                    {project.tags.map((tag) => (
+                      <small key={tag}>{tag}</small>
+                    ))}
                   </div>
+
                   <div className="project-links">
                     {project.demo && (
-                      <a href={project.demo} target="_blank" rel="noopener noreferrer">{t.liveDemo} ↗</a>
+                      <a
+                        href={project.demo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t.liveDemo} ↗
+                      </a>
                     )}
+
                     {project.github && (
-                      <a href={project.github} target="_blank" rel="noopener noreferrer">{t.sourceCode} ↗</a>
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t.sourceCode} ↗
+                      </a>
                     )}
+
                     {!project.demo && !project.github && index === 0 && (
                       <a href="#contact">{t.contactMe} ↗</a>
                     )}
@@ -610,11 +699,15 @@ export default function Portfolio() {
               <button
                 className="button secondary"
                 type="button"
-                onClick={() => setShowAllProjects((current) => !current)}
+                onClick={() =>
+                  setShowAllProjects((current) => !current)
+                }
                 aria-expanded={showAllProjects}
               >
                 {showAllProjects ? t.seeLess : t.seeMore}
-                <span aria-hidden="true">{showAllProjects ? " ↑" : " ↓"}</span>
+                <span aria-hidden="true">
+                  {showAllProjects ? " ↑" : " ↓"}
+                </span>
               </button>
             </div>
           )}
@@ -625,17 +718,20 @@ export default function Portfolio() {
             <span className="kicker">{t.servicesKicker}</span>
             <h2>{t.servicesTitle}</h2>
           </div>
+
           <div className="service-grid">
             <article className="service-card">
               <span>01</span>
               <h3>{t.serviceOne}</h3>
               <p>{t.serviceOneText}</p>
             </article>
+
             <article className="service-card">
               <span>02</span>
               <h3>{t.serviceTwo}</h3>
               <p>{t.serviceTwoText}</p>
             </article>
+
             <article className="service-card">
               <span>03</span>
               <h3>{t.serviceThree}</h3>
@@ -649,15 +745,18 @@ export default function Portfolio() {
             <span className="kicker">CarlosDev</span>
             <h2>{t.statsTitle}</h2>
           </div>
+
           <div className="stats-grid">
             <article className="stat-card">
               <strong>{webSkills.length}</strong>
               <span>{t.webCount}</span>
             </article>
+
             <article className="stat-card">
               <strong>{mobileSkills.length}</strong>
               <span>{t.mobileCount}</span>
             </article>
+
             <article className="stat-card">
               <strong>2</strong>
               <span>{t.languagesCount}</span>
@@ -671,6 +770,7 @@ export default function Portfolio() {
             <h2>{t.experienceTitle}</h2>
             <p>{t.experienceText}</p>
           </div>
+
           <div className="empty-content">
             <span>＋</span>
             <p>{t.experienceEmpty}</p>
@@ -682,6 +782,7 @@ export default function Portfolio() {
             <span className="kicker">{t.testimonialsKicker}</span>
             <h2>{t.testimonialsTitle}</h2>
           </div>
+
           <div className="empty-content">
             <span>“</span>
             <p>{t.testimonialsEmpty}</p>
@@ -694,33 +795,83 @@ export default function Portfolio() {
               <span className="kicker">{t.contactKicker}</span>
               <h2>{t.contactTitle}</h2>
               <p>{t.contactText}</p>
+
               <div className="direct-contact">
                 <strong>{t.direct}</strong>
-                <a href={`mailto:${CONTACT_INFO.email}`}>✉️ Email: {CONTACT_INFO.email}</a>
-                <a href={whatsappLink} target="_blank" rel="noopener noreferrer">💬 WhatsApp: +509 32218208</a>
-                <a href={`tel:${CONTACT_INFO.phones[0]}`}>📞 Call: +509 32218208</a>
-                <a href={`tel:${CONTACT_INFO.phones[1]}`}>📞 Call: +509 34365022</a>
+
+                <a href={`mailto:${CONTACT_INFO.email}`}>
+                  ✉️ Email: {CONTACT_INFO.email}
+                </a>
+
+                <a
+                  href={whatsappLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  💬 WhatsApp: +509 32218208
+                </a>
+
+                <a href={`tel:${CONTACT_INFO.phones[0]}`}>
+                  📞 Call: +509 32218208
+                </a>
+
+                <a href={`tel:${CONTACT_INFO.phones[1]}`}>
+                  📞 Call: +509 34365022
+                </a>
               </div>
             </div>
 
             <form className="contact-form" onSubmit={handleSubmit}>
               <label>
                 {t.name}
-                <input name="name" type="text" autoComplete="name" required minLength={2} maxLength={80} />
+                <input
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  minLength={2}
+                  maxLength={80}
+                />
               </label>
+
               <label>
                 {t.email}
-                <input name="email" type="email" autoComplete="email" required maxLength={254} />
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  maxLength={254}
+                />
               </label>
+
               <label>
                 {t.message}
-                <textarea name="message" required minLength={10} maxLength={4000} rows={5} />
+                <textarea
+                  name="message"
+                  required
+                  minLength={10}
+                  maxLength={4000}
+                  rows={5}
+                />
               </label>
-              <button className="button primary submit-button" type="submit" disabled={sending}>
+
+              <button
+                className="button primary submit-button"
+                type="submit"
+                disabled={sending}
+              >
                 {sending ? t.sending : t.send}
               </button>
+
               {formMessage && (
-                <p className="form-message" role="status" aria-live="polite">{formMessage}</p>
+                <p
+                  className="form-message"
+                  role="status"
+                  aria-live="polite"
+                >
+                  {formMessage}
+                </p>
               )}
             </form>
           </div>
@@ -739,7 +890,12 @@ export default function Portfolio() {
         <button
           className="back-to-top"
           type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: "smooth",
+            })
+          }
           aria-label={t.backTop}
           title={t.backTop}
         >
