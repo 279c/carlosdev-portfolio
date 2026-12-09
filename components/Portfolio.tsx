@@ -232,9 +232,7 @@ const projects = [
 ] as const;
 
 export default function Portfolio() {
-  // Langue par défaut : français.
   const [language, setLanguage] = useState<Language>("fr");
-
   const [theme, setTheme] = useState<Theme>("dark");
   const [roleIndex, setRoleIndex] = useState(0);
   const [sending, setSending] = useState(false);
@@ -468,20 +466,12 @@ export default function Portfolio() {
                 }
               >
                 {theme === "dark" ? (
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <circle cx="12" cy="12" r="4" />
                     <path d="M12 2v2 M12 20v2 M4.93 4.93l1.42 1.42 M17.65 17.65l1.42 1.42 M2 12h2 M20 12h2 M4.93 19.07l1.42-1.42 M17.65 6.35l1.42-1.42" />
                   </svg>
                 ) : (
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z" />
                   </svg>
                 )}
@@ -536,13 +526,37 @@ export default function Portfolio() {
                 {t.contactMe}
               </a>
 
+              {/* Bouton GitHub personnalisé */}
               <a
-                className="button secondary"
                 href={SOCIAL_LINKS.github}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="button github-button"
+                style={{
+                  backgroundColor: "#ffffff",
+                  color: "#111827",
+                  border: "1px solid #ffffff",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "10px",
+                  fontWeight: 700,
+                }}
               >
-                {t.githubProfile} ↗
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                  width="20"
+                  height="20"
+                  fill="currentColor"
+                >
+                  <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.23-1.62-1.23-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.93.1-.72.39-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.56 0c2.12-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.62 5.24-5.11 5.51.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" />
+                </svg>
+
+                {t.githubProfile}
+
+                <span aria-hidden="true">↗</span>
               </a>
 
               <a className="button secondary" href="/cv.pdf" download>
@@ -712,9 +726,7 @@ export default function Portfolio() {
               <button
                 className="button secondary"
                 type="button"
-                onClick={() =>
-                  setShowAllProjects((current) => !current)
-                }
+                onClick={() => setShowAllProjects((current) => !current)}
                 aria-expanded={showAllProjects}
               >
                 {showAllProjects ? t.seeLess : t.seeMore}
