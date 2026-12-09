@@ -1,40 +1,95 @@
-# Fleurant Carlos — Next.js Portfolio
+CarlosDev — Personal Developer Portfolio
 
-A bilingual (English/French) portfolio built with **Next.js, React, TypeScript, and Node.js**.
+![CarlosDev](https://img.shields.io/badge/CarlosDev-Developer%20Portfolio-2563eb?style=for-the-badge)
 
-## Requirements
-- Node.js 20.9 or newer
-- npm
+A modern, responsive, bilingual personal portfolio built to showcase my work, technical skills, services, and experience as a Full-Stack Web and Mobile Developer.
 
-## Run locally
+🌐Live Website: [https://carlosdev.digital](https://carlosdev.digital)
+
+🚀Overview
+
+CarlosDev is my personal portfolio website. It introduces my development background, highlights my technical skills, presents my projects and services, and provides a way for visitors and potential clients to contact me.
+
+✨Features
+
+- 🌍 Bilingual interface: English and French
+- 🌓 Dark and light themes
+- 📱 Responsive design for mobile, tablet, and desktop
+- 💻 Web and mobile development skills showcase
+- 🚀 Projects and services presentation
+- 👨‍💻 Professional experience section
+- ⭐ Testimonials section
+- 📩 Contact form
+- 🔎 SEO metadata, sitemap, and robots configuration
+
+🛠️Technologies
+
+- Framework: Next.js
+- Frontend: React
+- Language: TypeScript
+- Styling: CSS
+- Backend: Next.js API Routes
+- Deployment: Vercel
+- Version Control: Git and GitHub
+
+💻Getting Started
+
+Prerequisites
+
+Make sure you have Node.js and npm installed.
+
+Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/279c/carlosdev-portfolio.git
+```
+
+Open the project directory:
+
+```bash
+cd carlosdev-portfolio
+```
+
+Install dependencies:
+
 ```bash
 npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
-Open http://localhost:3000.
 
-## Production build
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Production Build
+
 ```bash
 npm run build
-npm start
 ```
 
-## Contact form setup (optional)
-The form UI is included. To send messages to the portfolio email, configure Resend:
+🌐Live Demo
 
-1. Create a Resend account and verify a sending domain.
-2. Copy `.env.example` to `.env.local`.
-3. Set `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_FROM_EMAIL`.
-4. Restart the development server.
+Visit the official portfolio:
 
-Without these environment variables, the API safely reports that the email service is not configured; direct email links remain available.
+[carlosdev.digital](https://carlosdev.digital)
 
-## Before publishing
-- Replace the sample project cards with real projects and working links.
-- Keep only technologies that reflect your real experience.
-- Configure the contact email provider before advertising the form as active.
+👨‍💻Developer
 
-## Structure
-- `app/` — Next.js App Router pages, global styles and Node.js API route
-- `components/Portfolio.tsx` — React interface and English/French switch
-- `public/images/` — portfolio portrait
+Carlos Fleurant 
+Full-Stack Developer | Web & Mobile App Developer
+
+- Portfolio: [carlosdev.digital](https://carlosdev.digital)
+- GitHub: [@279c](https://github.com/279c)
+- Email: [fleurantcarlos2.0@gmail.com](mailto:fleurantcarlos2.0@gmail.com)
+- WhatsApp: [Contact me](https://wa.me/50932218208)
+
+---
+
+⭐If you like this project, feel free to explore my other repositories!
+
+Built with passion by Carlos Fleurant — CarlosDev.
