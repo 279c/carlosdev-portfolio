@@ -28,6 +28,34 @@ const CONTACT_INFO = {
   phones: ["+50932218208", "+50934365022"],
 };
 
+// Ikon pou tout lyen ekstèn yo
+function ExternalLinkIcon() {
+  return (
+    <svg
+      className="external-link-icon"
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      style={{
+        display: "inline-block",
+        verticalAlign: "middle",
+        flexShrink: 0,
+      }}
+    >
+      <path d="M14 4h6v6" />
+      <path d="M20 4 10 14" />
+      <path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" />
+    </svg>
+  );
+}
+
 const sectionIds = [
   "about", "skills", "projects", "services", "experience", "contact",
 ];
@@ -383,17 +411,6 @@ export default function Portfolio() {
     }
   }
 
-  const socialLinks = [
-    {
-      label: "GitHub",
-      href: SOCIAL_LINKS.github,
-    },
-    {
-      label: "LinkedIn",
-      href: SOCIAL_LINKS.linkedin,
-    },
-  ].filter((item) => item.href.trim() !== "");
-
   function toggleLanguage() {
     setLanguage((current) => (current === "en" ? "fr" : "en"));
     setRoleIndex(0);
@@ -526,7 +543,6 @@ export default function Portfolio() {
                 {t.contactMe}
               </a>
 
-              {/* Bouton GitHub personnalisé */}
               <a
                 href={SOCIAL_LINKS.github}
                 target="_blank"
@@ -555,8 +571,7 @@ export default function Portfolio() {
                 </svg>
 
                 {t.githubProfile}
-
-                <span aria-hidden="true">↗</span>
+                <ExternalLinkIcon />
               </a>
 
               <a className="button secondary" href="/cv.pdf" download>
@@ -567,19 +582,6 @@ export default function Portfolio() {
             <div className="hero-tech">
               {["React", "Next.js", "TypeScript", "Node.js"].map((tech) => (
                 <span key={tech}>{tech}</span>
-              ))}
-            </div>
-
-            <div className="social-links">
-              {socialLinks.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {item.label} ↗
-                </a>
               ))}
             </div>
           </div>
@@ -679,7 +681,9 @@ export default function Portfolio() {
                 <div className="project-content">
                   <div className="project-top">
                     <span>0{index + 1}</span>
-                    <span className="project-arrow">↗</span>
+                    <span className="project-arrow">
+                      <ExternalLinkIcon />
+                    </span>
                   </div>
 
                   <h3>{project.title}</h3>
@@ -698,7 +702,7 @@ export default function Portfolio() {
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {t.liveDemo} ↗
+                        {t.liveDemo} <ExternalLinkIcon />
                       </a>
                     )}
 
@@ -708,12 +712,14 @@ export default function Portfolio() {
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {t.sourceCode} ↗
+                        {t.sourceCode} <ExternalLinkIcon />
                       </a>
                     )}
 
                     {!project.demo && !project.github && index === 0 && (
-                      <a href="#contact">{t.contactMe} ↗</a>
+                      <a href="#contact">
+                        {t.contactMe} <ExternalLinkIcon />
+                      </a>
                     )}
                   </div>
                 </div>
@@ -849,7 +855,7 @@ export default function Portfolio() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  GitHub: {t.githubContact} ↗
+                  GitHub: {t.githubContact} <ExternalLinkIcon />
                 </a>
               </div>
             </div>
