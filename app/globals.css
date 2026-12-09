@@ -54,11 +54,16 @@ body {
   transition: background 0.3s ease, color 0.3s ease;
 }
 
-body, button, input, textarea {
+body,
+button,
+input,
+textarea {
   font-family: "DM Sans", sans-serif;
 }
 
-button, input, textarea {
+button,
+input,
+textarea {
   font: inherit;
 }
 
@@ -100,6 +105,7 @@ img {
 }
 
 .nav {
+  position: relative;
   min-height: 78px;
   display: flex;
   align-items: center;
@@ -111,10 +117,6 @@ img {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-}
-
-.logo-mark {
-  display: none !important;
 }
 
 .logo-word {
@@ -157,6 +159,7 @@ img {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
 }
 
 .icon-button {
@@ -261,7 +264,9 @@ img {
 }
 
 @keyframes blink {
-  50% { opacity: 0; }
+  50% {
+    opacity: 0;
+  }
 }
 
 .lead {
@@ -532,6 +537,7 @@ img {
 
 .project-card {
   min-width: 0;
+  height: 100%;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -658,8 +664,6 @@ img {
   text-decoration: underline;
 }
 
-/* SEE MORE BUTTON */
-
 .project-more {
   display: flex;
   justify-content: center;
@@ -741,7 +745,7 @@ img {
   font-size: 0.88rem;
 }
 
-/* EMPTY / EXPERIENCE / TESTIMONIALS */
+/* EMPTY CONTENT */
 
 .empty-content {
   padding: 32px;
@@ -842,12 +846,6 @@ img {
   resize: vertical;
 }
 
-.contact-form input::placeholder,
-.contact-form textarea::placeholder {
-  color: var(--muted);
-  opacity: 0.75;
-}
-
 .submit-button {
   width: 100%;
   border: none;
@@ -882,36 +880,12 @@ img {
   color: var(--blue);
 }
 
-/* FLOATING BUTTONS */
-
-.whatsapp-float {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 80;
-  width: 54px;
-  height: 54px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 50%;
-  background: #20c875;
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 800;
-  box-shadow: 0 8px 25px rgba(32, 200, 117, 0.3);
-  transition: transform 0.2s ease;
-}
-
-.whatsapp-float:hover {
-  transform: translateY(-4px);
-}
+/* BACK TO TOP */
 
 .back-to-top {
   position: fixed;
   right: 27px;
-  bottom: 92px;
+  bottom: 27px;
   z-index: 80;
   width: 42px;
   height: 42px;
@@ -924,53 +898,53 @@ img {
   color: var(--text);
   box-shadow: var(--shadow);
   cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-/* REVEAL ANIMATIONS */
-
-.reveal {
-  opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.65s ease, transform 0.65s ease;
+.back-to-top:hover {
+  transform: translateY(-4px);
+  border-color: var(--blue);
 }
 
+/* REVEAL */
+
+.reveal,
 .reveal.visible {
   opacity: 1;
-  transform: translateY(0);
+  visibility: visible;
+  transform: none;
 }
 
-/* TABLETS */
+/* TABLETS AND SMALL LAPTOPS */
 
 @media (max-width: 1000px) {
   .hero {
     gap: 35px;
   }
 
-  /* Kenbe twa pwojè yo sou menm liy */
-  .project-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .nav-links {
     gap: 15px;
-  }
-
-  .project-content {
-    padding: 17px;
-  }
-
-  .project-preview {
-    min-height: 155px;
-    padding: 15px;
-  }
-
-  .project-preview span {
-    font-size: 1.3rem;
   }
 
   .service-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  .nav-links {
-    gap: 15px;
+/* TABLET PROJECT GRID */
+
+@media (min-width: 561px) and (max-width: 900px) {
+  .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .project-content {
+    padding: 20px;
+  }
+
+  .project-preview {
+    min-height: 170px;
   }
 }
 
@@ -982,13 +956,14 @@ img {
   }
 
   .nav {
-    position: relative;
     min-height: 70px;
     justify-content: space-between;
+    gap: 12px;
   }
 
   .menu-toggle {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     width: 42px;
@@ -998,9 +973,10 @@ img {
     background: var(--panel);
     color: var(--text);
     font-size: 1.6rem;
-    cursor: pointer;
+    line-height: 1;
   }
 
+  /* Meni a kache tout bagay jiskaske itilizatè a ouvri li. */
   .nav .nav-menu {
     display: none;
     position: absolute;
@@ -1010,7 +986,9 @@ img {
     z-index: 1000;
     flex-direction: column;
     align-items: stretch;
-    gap: 20px;
+    gap: 16px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
     padding: 20px;
     border: 1px solid var(--line);
     border-radius: 16px;
@@ -1018,6 +996,7 @@ img {
     box-shadow: var(--shadow);
   }
 
+  /* Lè meni an ouvri, lyen yo ak bouton yo parèt ansanm. */
   .nav .nav-menu.is-open {
     display: flex;
   }
@@ -1027,6 +1006,7 @@ img {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
+    width: 100%;
   }
 
   .nav-links a {
@@ -1035,10 +1015,13 @@ img {
     border-bottom: 1px solid var(--line);
   }
 
+  /* EN/FR ak Dark/Light rete anndan meni an. */
   .header-controls {
     display: flex;
+    align-items: center;
     justify-content: flex-start;
     gap: 12px;
+    width: 100%;
     padding-top: 4px;
   }
 
@@ -1085,7 +1068,7 @@ img {
   }
 }
 
-/* SMALL PHONES */
+/* PHONES */
 
 @media (max-width: 560px) {
   .container {
@@ -1164,14 +1147,31 @@ img {
     text-align: center;
   }
 
-  .whatsapp-float {
+  .back-to-top {
     right: 16px;
     bottom: 16px;
   }
+}
 
-  .back-to-top {
-    right: 22px;
-    bottom: 80px;
+/* SMALL SCREEN SAFETY */
+
+.project-card,
+.info-card,
+.service-card,
+.stat-card,
+.contact-form,
+.contact-layout > * {
+  min-width: 0;
+}
+
+@media (max-width: 360px) {
+  .container {
+    width: calc(100% - 24px);
+  }
+
+  .project-content,
+  .contact-form {
+    padding: 18px;
   }
 }
 
@@ -1197,6 +1197,7 @@ textarea:focus-visible {
 
   .reveal {
     opacity: 1;
+    visibility: visible;
     transform: none;
   }
 }
