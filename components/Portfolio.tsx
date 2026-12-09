@@ -18,7 +18,7 @@ const mobileSkills = [
 ];
 
 const SOCIAL_LINKS = {
-  github: "",
+  github: "https://github.com/279c",
   linkedin: "",
 };
 
@@ -42,6 +42,8 @@ const translations = {
     work: "Explore my work",
     contactMe: "Contact me",
     downloadCv: "Download CV",
+    githubProfile: "View my GitHub",
+    githubContact: "Visit my GitHub profile",
     aboutKicker: "A little about me",
     aboutTitle: "About Me",
     aboutText: "I am a developer focused on building thoughtful digital products and solving real problems with technology.",
@@ -116,6 +118,8 @@ const translations = {
     work: "Voir mes projets",
     contactMe: "Me contacter",
     downloadCv: "Télécharger mon CV",
+    githubProfile: "Voir mon GitHub",
+    githubContact: "Visiter mon profil GitHub",
     aboutKicker: "Un peu à propos de moi",
     aboutTitle: "À propos de moi",
     aboutText: "Je suis développeur et je me concentre sur la création de produits numériques réfléchis et la résolution de problèmes concrets grâce à la technologie.",
@@ -532,6 +536,15 @@ export default function Portfolio() {
                 {t.contactMe}
               </a>
 
+              <a
+                className="button secondary"
+                href={SOCIAL_LINKS.github}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t.githubProfile} ↗
+              </a>
+
               <a className="button secondary" href="/cv.pdf" download>
                 {t.downloadCv} ↓
               </a>
@@ -817,6 +830,14 @@ export default function Portfolio() {
 
                 <a href={`tel:${CONTACT_INFO.phones[1]}`}>
                   📞 Call: +509 34365022
+                </a>
+
+                <a
+                  href={SOCIAL_LINKS.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub: {t.githubContact} ↗
                 </a>
               </div>
             </div>
