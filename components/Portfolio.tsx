@@ -4,9 +4,75 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { createClient } from "../lib/supabase/client";
 
 type Language = "en" | "fr";
 type Theme = "dark" | "light";
+
+type TranslationKey = keyof typeof translations.fr;
+
+type PortfolioSettings = {
+  full_name: string | null;
+  title_en: string | null;
+  title_fr: string | null;
+  intro_en: string | null;
+  intro_fr: string | null;
+  about_en: string | null;
+  about_fr: string | null;
+  approach_en: string | null;
+  approach_fr: string | null;
+  looking_for_en: string | null;
+  looking_for_fr: string | null;
+  profile_image: string | null;
+  cv_url: string | null;
+  available_for_work: boolean | null;
+  email: string | null;
+  whatsapp: string | null;
+  phone_numbers: string[] | null;
+  github_url: string | null;
+  linkedin_url: string | null;
+};
+
+type DatabaseProject = {
+  id: string;
+  title: string;
+  description: string;
+  image_url: string | null;
+  project_url: string | null;
+  github_url: string | null;
+  technologies: string[];
+};
+
+type DatabaseSkill = {
+  id: string;
+  name: string;
+  category: string;
+  level: number | null;
+};
+
+type DatabaseService = {
+  id: string;
+  title: string;
+  description: string;
+};
+
+type DatabaseExperience = {
+  id: string;
+  company: string;
+  position: string;
+  description: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  is_current: boolean;
+};
+
+type DatabaseTestimonial = {
+  id: string;
+  client_name: string;
+  client_role: string | null;
+  content: string;
+  avatar_url: string | null;
+};
 
 const webSkills = [
   "HTML", "CSS", "JavaScript", "React", "Next.js",
@@ -28,7 +94,6 @@ const CONTACT_INFO = {
   phones: ["+50932218208", "+50934365022"],
 };
 
-// Ikon pou tout lyen ekstèn yo
 function ExternalLinkIcon() {
   return (
     <svg
@@ -214,50 +279,87 @@ const translations = {
   },
 };
 
-const projects = [
+const fallbackProjects = [
   {
     title: "CarlosDev Portfolio",
-    description: "projectOneText",
+    descriptionKey: "projectOneText",
     tags: ["Next.js", "React", "TypeScript", "CSS"],
     demo: "",
     github: "",
   },
   {
     title: "Project 02",
-    description: "projectTwoText",
+    descriptionKey: "projectTwoText",
     tags: ["React", "Node.js"],
     demo: "",
     github: "",
   },
   {
     title: "Project 03",
-    description: "projectThreeText",
+    descriptionKey: "projectThreeText",
     tags: ["Flutter", "Dart"],
     demo: "",
     github: "",
   },
   {
     title: "Project 04",
-    description: "projectFourText",
+    descriptionKey: "projectFourText",
     tags: ["HTML", "CSS", "JavaScript"],
     demo: "",
     github: "",
   },
   {
     title: "Project 05",
-    description: "projectFiveText",
+    descriptionKey: "projectFiveText",
     tags: ["Next.js", "TypeScript", "Node.js"],
     demo: "",
     github: "",
   },
   {
     title: "Project 06",
-    description: "projectSixText",
+    descriptionKey: "projectSixText",
     tags: ["Flutter", "Dart"],
     demo: "",
     github: "",
   },
-] as const;
+] satisfies {
+  title: string;
+  descriptionKey: TranslationKey;
+  tags: string[];
+  demo: string;
+  github: string;
+}[];
+
+const fallbackServices = [
+  {
+    titleKey: "serviceOne" as const,
+    descriptionKey: "serviceOneText" as const,
+  },
+  {
+    titleKey: "serviceTwo" as const,
+    descriptionKey: "serviceTwoText" as const,
+  },
+  {
+    titleKey: "serviceThree" as const,
+    descriptionKey: "serviceThreeText" as const,
+  },
+];
+
+function formatDate(date: string | null, language: Language) {
+  if (!date) return "";
+
+  const parsedDate = new Date(`${date}T00:00:00`);
+
+  if (Number.isNaN(parsedDate.getTime())) return date;
+
+  return new Intl.DateTimeFormat(
+    language === "fr" ? "fr-FR" : "en-US",
+    {
+      month: "short",
+      year: "numeric",
+    }
+  ).format(parsedDate);
+}
 
 export default function Portfolio() {
   const [language, setLanguage] = useState<Language>("fr");
@@ -269,13 +371,225 @@ export default function Portfolio() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [showAllProjects, setShowAllProjects] = useState(false);
 
+  const [settings, setSettings] = useState<PortfolioSettings | null>(null);
+  const [databaseProjects, setDatabaseProjects] = useState<DatabaseProject[]>([]);
+  const [databaseSkills, setDatabaseSkills] = useState<DatabaseSkill[]>([]);
+  const [databaseServices, setDatabaseServices] = useState<DatabaseService[]>([]);
+  const [experiences, setExperiences] = useState<DatabaseExperience[]>([]);
+  const [testimonials, setTestimonials] = useState<DatabaseTestimonial[]>([]);
+
+  const [dataLoaded, setDataLoaded] = useState(false);
+
   const t = translations[language];
 
-  const visibleProjects = showAllProjects
-    ? projects
-    : projects.slice(0, 3);
+  // Chaje enfòmasyon piblik yo nan Supabase.
+  useEffect(() => {
+    let active = true;
 
-  const whatsappLink = `https://wa.me/${CONTACT_INFO.whatsapp.replace(/\D/g, "")}`;
+    async function loadPortfolio() {
+      try {
+        const supabase = createClient();
+
+        const [
+          settingsResult,
+          projectsResult,
+          skillsResult,
+          servicesResult,
+          experiencesResult,
+          testimonialsResult,
+        ] = await Promise.all([
+          supabase
+            .from("portfolio_settings")
+            .select("*")
+            .limit(1)
+            .maybeSingle(),
+
+          supabase
+            .from("projects")
+            .select("*")
+            .eq("published", true)
+            .order("sort_order", { ascending: true }),
+
+          supabase
+            .from("skills")
+            .select("*")
+            .eq("published", true)
+            .order("sort_order", { ascending: true }),
+
+          supabase
+            .from("services")
+            .select("*")
+            .eq("published", true)
+            .order("sort_order", { ascending: true }),
+
+          supabase
+            .from("experiences")
+            .select("*")
+            .eq("published", true)
+            .order("sort_order", { ascending: true }),
+
+          supabase
+            .from("testimonials")
+            .select("*")
+            .eq("published", true)
+            .order("sort_order", { ascending: true }),
+        ]);
+
+        if (!active) return;
+
+        if (settingsResult.data) {
+          setSettings(settingsResult.data as PortfolioSettings);
+        }
+
+        if (!projectsResult.error && projectsResult.data) {
+          setDatabaseProjects(projectsResult.data as DatabaseProject[]);
+        }
+
+        if (!skillsResult.error && skillsResult.data) {
+          setDatabaseSkills(skillsResult.data as DatabaseSkill[]);
+        }
+
+        if (!servicesResult.error && servicesResult.data) {
+          setDatabaseServices(servicesResult.data as DatabaseService[]);
+        }
+
+        if (!experiencesResult.error && experiencesResult.data) {
+          setExperiences(experiencesResult.data as DatabaseExperience[]);
+        }
+
+        if (!testimonialsResult.error && testimonialsResult.data) {
+          setTestimonials(testimonialsResult.data as DatabaseTestimonial[]);
+        }
+      } catch {
+        // Si Supabase pa disponib, sit la kontinye ak done pa defo yo.
+      } finally {
+        if (active) setDataLoaded(true);
+      }
+    }
+
+    loadPortfolio();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const fullName = settings?.full_name?.trim() || "Fleurant Carlos";
+
+  const roleFromSettings =
+    language === "fr" ? settings?.title_fr : settings?.title_en;
+
+  const roles = roleFromSettings?.trim()
+    ? [roleFromSettings.trim()]
+    : t.roles;
+
+  const intro =
+    (language === "fr" ? settings?.intro_fr : settings?.intro_en)?.trim() ||
+    t.intro;
+
+  const aboutText =
+    (language === "fr" ? settings?.about_fr : settings?.about_en)?.trim() ||
+    t.aboutText;
+
+  const approachText =
+    (language === "fr" ? settings?.approach_fr : settings?.approach_en)?.trim() ||
+    t.approachText;
+
+  const lookingText =
+    (language === "fr"
+      ? settings?.looking_for_fr
+      : settings?.looking_for_en)?.trim() || t.lookingText;
+
+  const profileImage =
+    settings?.profile_image?.trim() || "/images/fleurant-carlos.jpg";
+
+  const cvUrl = settings?.cv_url?.trim() || "/cv.pdf";
+
+  const isAvailable = settings?.available_for_work ?? true;
+
+  const email = settings?.email?.trim() || CONTACT_INFO.email;
+
+  const whatsapp = settings?.whatsapp?.trim() || CONTACT_INFO.whatsapp;
+
+  const phones =
+    settings?.phone_numbers?.filter((phone) => phone.trim().length > 0) ??
+    CONTACT_INFO.phones;
+
+  const githubUrl =
+    settings?.github_url?.trim() || SOCIAL_LINKS.github;
+
+  const linkedinUrl =
+    settings?.linkedin_url?.trim() || SOCIAL_LINKS.linkedin;
+
+  const whatsappLink = `https://wa.me/${whatsapp.replace(/\D/g, "")}`;
+
+  const displayedProjects = databaseProjects.length > 0
+    ? databaseProjects.map((project) => ({
+        title: project.title,
+        description: project.description,
+        descriptionKey: null as TranslationKey | null,
+        tags: project.technologies ?? [],
+        demo: project.project_url || "",
+        github: project.github_url || "",
+        image: project.image_url,
+      }))
+    : fallbackProjects.map((project) => ({
+        title: project.title,
+        description: null as string | null,
+        descriptionKey: project.descriptionKey,
+        tags: project.tags,
+        demo: project.demo,
+        github: project.github,
+        image: null as string | null,
+      }));
+
+  const visibleProjects = showAllProjects
+    ? displayedProjects
+    : displayedProjects.slice(0, 3);
+
+  const webSkillsFromDatabase = databaseSkills.filter((skill) => {
+    const category = skill.category.toLowerCase();
+    return (
+      category.includes("web") ||
+      category.includes("frontend") ||
+      category.includes("backend") ||
+      category.includes("programming")
+    );
+  });
+
+  const mobileSkillsFromDatabase = databaseSkills.filter((skill) => {
+    const category = skill.category.toLowerCase();
+    return (
+      category.includes("mobile") ||
+      category.includes("app") ||
+      category.includes("android") ||
+      category.includes("ios")
+    );
+  });
+
+  const displayedWebSkills =
+    databaseSkills.length > 0
+      ? webSkillsFromDatabase.map((skill) => skill.name)
+      : webSkills;
+
+  const displayedMobileSkills =
+    databaseSkills.length > 0
+      ? mobileSkillsFromDatabase.map((skill) => skill.name)
+      : mobileSkills;
+
+  const displayedServices = databaseServices.length > 0
+    ? databaseServices.map((service) => ({
+        title: service.title,
+        description: service.description,
+      }))
+    : fallbackServices.map((service) => ({
+        title: t[service.titleKey],
+        description: t[service.descriptionKey],
+      }));
+
+  useEffect(() => {
+    setRoleIndex(0);
+  }, [language]);
 
   useEffect(() => {
     try {
@@ -305,11 +619,11 @@ export default function Portfolio() {
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setRoleIndex((current) => (current + 1) % t.roles.length);
+      setRoleIndex((current) => (current + 1) % roles.length);
     }, 2800);
 
     return () => window.clearInterval(timer);
-  }, [t.roles.length]);
+  }, [roles.length]);
 
   useEffect(() => {
     const handleScroll = () => setShowTop(window.scrollY > 450);
@@ -320,7 +634,10 @@ export default function Portfolio() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Obsèvatè sa a pran an kont eleman ki ajoute apre done Supabase fin chaje.
   useEffect(() => {
+    document.documentElement.classList.add("js");
+
     const elements = document.querySelectorAll(".reveal");
 
     if (!("IntersectionObserver" in window)) {
@@ -343,7 +660,7 @@ export default function Portfolio() {
     elements.forEach((element) => observer.observe(element));
 
     return () => observer.disconnect();
-  }, []);
+  }, [dataLoaded]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -413,7 +730,6 @@ export default function Portfolio() {
 
   function toggleLanguage() {
     setLanguage((current) => (current === "en" ? "fr" : "en"));
-    setRoleIndex(0);
   }
 
   function toggleTheme() {
@@ -518,21 +834,25 @@ export default function Portfolio() {
           <div className="hero-copy reveal">
             <div className="eyebrow">
               <span className="status-dot" />
-              {t.availability}
+              {isAvailable
+                ? t.availability
+                : language === "fr"
+                  ? "Actuellement indisponible"
+                  : "Currently unavailable"}
             </div>
 
             <h1>
               {t.hello}
               <br />
-              <span>Fleurant Carlos.</span>
+              <span>{fullName}.</span>
             </h1>
 
             <h2 className="typing-role" aria-live="polite">
-              {t.roles[roleIndex]}
+              {roles[roleIndex % roles.length]}
               <span className="typing-cursor">|</span>
             </h2>
 
-            <p className="lead">{t.intro}</p>
+            <p className="lead">{intro}</p>
 
             <div className="actions">
               <a className="button primary" href="#projects">
@@ -543,38 +863,40 @@ export default function Portfolio() {
                 {t.contactMe}
               </a>
 
-              <a
-                href={SOCIAL_LINKS.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="button github-button"
-                style={{
-                  backgroundColor: "#ffffff",
-                  color: "#111827",
-                  border: "1px solid #ffffff",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "10px",
-                  fontWeight: 700,
-                }}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  focusable="false"
-                  width="20"
-                  height="20"
-                  fill="currentColor"
+              {githubUrl && (
+                <a
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="button github-button"
+                  style={{
+                    backgroundColor: "#ffffff",
+                    color: "#111827",
+                    border: "1px solid #ffffff",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "10px",
+                    fontWeight: 700,
+                  }}
                 >
-                  <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.23-1.62-1.23-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.93.1-.72.39-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.56 0c2.12-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.62 5.24-5.11 5.51.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" />
-                </svg>
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                    width="20"
+                    height="20"
+                    fill="currentColor"
+                  >
+                    <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.23-1.62-1.23-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.93.1-.72.39-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.56 0c2.12-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.62 5.24-5.11 5.51.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" />
+                  </svg>
 
-                {t.githubProfile}
-                <ExternalLinkIcon />
-              </a>
+                  {t.githubProfile}
+                  <ExternalLinkIcon />
+                </a>
+              )}
 
-              <a className="button secondary" href="/cv.pdf" download>
+              <a className="button secondary" href={cvUrl} download>
                 {t.downloadCv} ↓
               </a>
             </div>
@@ -591,10 +913,11 @@ export default function Portfolio() {
 
             <div className="portrait-frame">
               <Image
-                src="/images/fleurant-carlos.jpg"
-                alt="Portrait de Fleurant Carlos"
+                src={profileImage}
+                alt={`Portrait de ${fullName}`}
                 fill
                 priority
+                unoptimized
                 sizes="(max-width: 700px) 78vw, 390px"
                 className="portrait-image"
               />
@@ -611,20 +934,20 @@ export default function Portfolio() {
           <div className="section-heading">
             <span className="kicker">{t.aboutKicker}</span>
             <h2>{t.aboutTitle}</h2>
-            <p>{t.aboutText}</p>
+            <p>{aboutText}</p>
           </div>
 
           <div className="two-cards">
             <article className="info-card">
               <span className="card-index">01 /</span>
               <h3>{t.approach}</h3>
-              <p>{t.approachText}</p>
+              <p>{approachText}</p>
             </article>
 
             <article className="info-card">
               <span className="card-index">02 /</span>
               <h3>{t.looking}</h3>
-              <p>{t.lookingText}</p>
+              <p>{lookingText}</p>
             </article>
           </div>
         </section>
@@ -640,11 +963,14 @@ export default function Portfolio() {
             <h3>{t.web}</h3>
 
             <div className="skill-list">
-              {webSkills.map((skill) => (
+              {displayedWebSkills.map((skill) => (
                 <span className="skill-chip" key={skill}>
                   {skill}
                 </span>
               ))}
+              {displayedWebSkills.length === 0 && (
+                <p>{language === "fr" ? "Aucune compétence Web publiée." : "No published web skills."}</p>
+              )}
             </div>
 
             <div className="mobile-divider" />
@@ -652,11 +978,14 @@ export default function Portfolio() {
             <h3>{t.mobile}</h3>
 
             <div className="skill-list">
-              {mobileSkills.map((skill) => (
+              {displayedMobileSkills.map((skill) => (
                 <span className="skill-chip mobile-chip" key={skill}>
                   {skill}
                 </span>
               ))}
+              {displayedMobileSkills.length === 0 && (
+                <p>{language === "fr" ? "Aucune compétence mobile publiée." : "No published mobile skills."}</p>
+              )}
             </div>
           </div>
         </section>
@@ -668,66 +997,93 @@ export default function Portfolio() {
             <p>{t.projectsText}</p>
           </div>
 
-          <div className="project-grid">
-            {visibleProjects.map((project, index) => (
-              <article className="project-card" key={project.title}>
-                <div className={`project-preview preview-${(index % 3) + 1}`}>
-                  <span>
-                    {index === 0 ? "CARLOSDEV" : `PROJECT 0${index + 1}`}
-                  </span>
-                  <strong>&lt;/&gt;</strong>
-                </div>
-
-                <div className="project-content">
-                  <div className="project-top">
-                    <span>0{index + 1}</span>
-                    <span className="project-arrow">
-                      <ExternalLinkIcon />
-                    </span>
-                  </div>
-
-                  <h3>{project.title}</h3>
-                  <p>{t[project.description]}</p>
-
-                  <div className="project-tags">
-                    {project.tags.map((tag) => (
-                      <small key={tag}>{tag}</small>
-                    ))}
-                  </div>
-
-                  <div className="project-links">
-                    {project.demo && (
-                      <a
-                        href={project.demo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {t.liveDemo} <ExternalLinkIcon />
-                      </a>
-                    )}
-
-                    {project.github && (
-                      <a
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {t.sourceCode} <ExternalLinkIcon />
-                      </a>
-                    )}
-
-                    {!project.demo && !project.github && index === 0 && (
-                      <a href="#contact">
-                        {t.contactMe} <ExternalLinkIcon />
-                      </a>
+          {displayedProjects.length > 0 ? (
+            <div className="project-grid">
+              {visibleProjects.map((project, index) => (
+                <article className="project-card" key={project.title}>
+                  <div
+                    className={`project-preview preview-${(index % 3) + 1}`}
+                    style={
+                      project.image
+                        ? {
+                            backgroundImage: `url("${project.image}")`,
+                            backgroundSize: "cover",
+                            backgroundPosition: "center",
+                          }
+                        : undefined
+                    }
+                  >
+                    {!project.image && (
+                      <>
+                        <span>
+                          {index === 0 ? "CARLOSDEV" : `PROJECT 0${index + 1}`}
+                        </span>
+                        <strong>&lt;/&gt;</strong>
+                      </>
                     )}
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
 
-          {projects.length > 3 && (
+                  <div className="project-content">
+                    <div className="project-top">
+                      <span>{String(index + 1).padStart(2, "0")}</span>
+                      <span className="project-arrow">
+                        <ExternalLinkIcon />
+                      </span>
+                    </div>
+
+                    <h3>{project.title}</h3>
+                    <p>
+                      {project.description ??
+                        (project.descriptionKey
+                          ? t[project.descriptionKey]
+                          : "")}
+                    </p>
+
+                    <div className="project-tags">
+                      {project.tags.map((tag) => (
+                        <small key={tag}>{tag}</small>
+                      ))}
+                    </div>
+
+                    <div className="project-links">
+                      {project.demo && (
+                        <a
+                          href={project.demo}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {t.liveDemo} <ExternalLinkIcon />
+                        </a>
+                      )}
+
+                      {project.github && (
+                        <a
+                          href={project.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {t.sourceCode} <ExternalLinkIcon />
+                        </a>
+                      )}
+
+                      {!project.demo && !project.github && index === 0 && (
+                        <a href="#contact">
+                          {t.contactMe} <ExternalLinkIcon />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-content">
+              <span>＋</span>
+              <p>{language === "fr" ? "Aucun projet publié pour le moment." : "No projects published yet."}</p>
+            </div>
+          )}
+
+          {displayedProjects.length > 3 && (
             <div className="project-more">
               <button
                 className="button secondary"
@@ -751,23 +1107,13 @@ export default function Portfolio() {
           </div>
 
           <div className="service-grid">
-            <article className="service-card">
-              <span>01</span>
-              <h3>{t.serviceOne}</h3>
-              <p>{t.serviceOneText}</p>
-            </article>
-
-            <article className="service-card">
-              <span>02</span>
-              <h3>{t.serviceTwo}</h3>
-              <p>{t.serviceTwoText}</p>
-            </article>
-
-            <article className="service-card">
-              <span>03</span>
-              <h3>{t.serviceThree}</h3>
-              <p>{t.serviceThreeText}</p>
-            </article>
+            {displayedServices.map((service, index) => (
+              <article className="service-card" key={`${service.title}-${index}`}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -779,12 +1125,12 @@ export default function Portfolio() {
 
           <div className="stats-grid">
             <article className="stat-card">
-              <strong>{webSkills.length}</strong>
+              <strong>{displayedWebSkills.length}</strong>
               <span>{t.webCount}</span>
             </article>
 
             <article className="stat-card">
-              <strong>{mobileSkills.length}</strong>
+              <strong>{displayedMobileSkills.length}</strong>
               <span>{t.mobileCount}</span>
             </article>
 
@@ -802,10 +1148,29 @@ export default function Portfolio() {
             <p>{t.experienceText}</p>
           </div>
 
-          <div className="empty-content">
-            <span>＋</span>
-            <p>{t.experienceEmpty}</p>
-          </div>
+          {experiences.length > 0 ? (
+            <div className="two-cards">
+              {experiences.map((experience) => (
+                <article className="info-card" key={experience.id}>
+                  <span className="card-index">
+                    {formatDate(experience.start_date, language)}
+                    {" — "}
+                    {experience.is_current
+                      ? language === "fr" ? "Présent" : "Present"
+                      : formatDate(experience.end_date, language)}
+                  </span>
+                  <h3>{experience.position}</h3>
+                  <p><strong>{experience.company}</strong></p>
+                  {experience.description && <p>{experience.description}</p>}
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-content">
+              <span>＋</span>
+              <p>{t.experienceEmpty}</p>
+            </div>
+          )}
         </section>
 
         <section className="section container reveal" id="testimonials">
@@ -814,10 +1179,23 @@ export default function Portfolio() {
             <h2>{t.testimonialsTitle}</h2>
           </div>
 
-          <div className="empty-content">
-            <span>“</span>
-            <p>{t.testimonialsEmpty}</p>
-          </div>
+          {testimonials.length > 0 ? (
+            <div className="two-cards">
+              {testimonials.map((testimonial) => (
+                <article className="info-card" key={testimonial.id}>
+                  <span className="card-index">“</span>
+                  <p>{testimonial.content}</p>
+                  <h3>{testimonial.client_name}</h3>
+                  {testimonial.client_role && <p>{testimonial.client_role}</p>}
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-content">
+              <span>“</span>
+              <p>{t.testimonialsEmpty}</p>
+            </div>
+          )}
         </section>
 
         <section className="section container reveal" id="contact">
@@ -830,8 +1208,8 @@ export default function Portfolio() {
               <div className="direct-contact">
                 <strong>{t.direct}</strong>
 
-                <a href={`mailto:${CONTACT_INFO.email}`}>
-                  ✉️ Email: {CONTACT_INFO.email}
+                <a href={`mailto:${email}`}>
+                  ✉️ Email: {email}
                 </a>
 
                 <a
@@ -839,24 +1217,34 @@ export default function Portfolio() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  💬 WhatsApp: +509 32218208
+                  💬 WhatsApp: {whatsapp}
                 </a>
 
-                <a href={`tel:${CONTACT_INFO.phones[0]}`}>
-                  📞 Call: +509 32218208
-                </a>
+                {phones.map((phone) => (
+                  <a href={`tel:${phone}`} key={phone}>
+                    📞 Call: {phone}
+                  </a>
+                ))}
 
-                <a href={`tel:${CONTACT_INFO.phones[1]}`}>
-                  📞 Call: +509 34365022
-                </a>
+                {githubUrl && (
+                  <a
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub: {t.githubContact} <ExternalLinkIcon />
+                  </a>
+                )}
 
-                <a
-                  href={SOCIAL_LINKS.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  GitHub: {t.githubContact} <ExternalLinkIcon />
-                </a>
+                {linkedinUrl && (
+                  <a
+                    href={linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    LinkedIn <ExternalLinkIcon />
+                  </a>
+                )}
               </div>
             </div>
 
@@ -919,7 +1307,7 @@ export default function Portfolio() {
 
       <footer className="footer">
         <div className="container footer-inner">
-          <span>© {new Date().getFullYear()} Fleurant Carlos</span>
+          <span>© {new Date().getFullYear()} {fullName}</span>
           <span>{t.footer}</span>
           <a href="#home">{t.backTop} ↑</a>
         </div>
